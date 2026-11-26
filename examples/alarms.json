@@ -1,0 +1,16 @@
+[
+  {
+    "id": "alarm-fired",
+    "occurred_at": "2026-01-02T10:10:00Z",
+    "service": "example-api",
+    "alarm": "error-rate",
+    "state": "ALARM"
+  },
+  {
+    "id": "alarm-cleared",
+    "occurred_at": "2026-01-02T10:20:00Z",
+    "service": "example-api",
+    "alarm": "error-rate",
+    "state": "OK"
+  }
+]

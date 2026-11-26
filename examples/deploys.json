@@ -1,0 +1,16 @@
+[
+  {
+    "id": "deploy-start",
+    "occurred_at": "2026-01-02T10:05:00Z",
+    "service": "example-api",
+    "revision": "example-release",
+    "status": "started"
+  },
+  {
+    "id": "deploy-finish",
+    "occurred_at": "2026-01-02T10:08:00Z",
+    "service": "example-api",
+    "revision": "example-release",
+    "status": "succeeded"
+  }
+]
