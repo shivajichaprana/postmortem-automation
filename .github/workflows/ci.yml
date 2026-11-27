@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m ruff check .
           python -m ruff format --check .
-          python -m mypy --strict timeline
+          python -m mypy --strict timeline correlate
 
   ci-complete:
     name: ci-complete

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "flag-change",
+    "occurred_at": "2026-01-02T10:03:00Z",
+    "service": "example-api",
+    "reference": "audit-record: example-feature enabled"
+  }
+]

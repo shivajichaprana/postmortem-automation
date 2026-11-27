@@ -52,6 +52,42 @@ Keep real exports in a protected local workspace. The ignored `exports/` and
 `reports/` directories are available for local work. The runtime reads files
 and prints results without contacting external systems.
 
+## Correlate changes
+
+Use deployment, feature-flag, and configuration exports to find temporal
+candidates near a reported incident.
+
+```sh
+python3 -m correlate.changes \
+  --deploys examples/deploys.json --flags examples/flags.json \
+  --configuration examples/configuration.json --service example-api \
+  --incident-at 2026-01-02T10:10:00Z --before-minutes 60 --after-minutes 15
+```
+
+Deployment records use the timeline evidence contract above. Each flag or
+configuration record contains exactly `id`, `occurred_at`, `service`, and
+`reference`. The reference identifies the change or audit record for later
+investigation. Supply empty arrays for sources with no evidence.
+
+The default window is 60 minutes before and 15 minutes after the incident.
+Both correlation boundaries are inclusive, and zero-width windows select only
+the exact incident instant. Durations must be finite and nonnegative.
+Each candidate includes its source ID, change kind, details, signed time
+offset, and whether it occurred before, after, or simultaneously with the
+incident. The report uses exact service identity after trimming whitespace.
+
+Candidates are listed chronologically with deterministic kind and ID
+tie-breakers. Review source completeness, clock accuracy, and the actual
+effect of a change when evaluating possible causes. Proximity alone cannot
+establish causality. Deployment statuses remain visible so a reviewer can
+distinguish a started, succeeded, failed, or rolled-back deployment event.
+
+Identical source replays are counted and collapsed. Conflicting records with
+the same change kind and ID stop the report even if they would otherwise fall
+outside the selected service or time window. Counts expose duplicates, other
+services, and same-service changes outside the window. The tool reuses the
+timeline timestamp and JSON validation rules, including error exit code 2.
+
 ## Development
 
 Use Python 3.10 or newer from the repository root.
@@ -63,7 +99,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy --strict timeline
+python -m mypy --strict timeline correlate
 ```
 
 CI runs the validation checks on Python 3.10 and 3.13. The final
