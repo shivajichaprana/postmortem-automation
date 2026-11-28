@@ -28,13 +28,13 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install validation tools
         run: python -m pip install -r requirements-dev.txt
-      - name: Test reconstruction tools
+      - name: Test incident evidence tools
         run: python -m pytest
       - name: Check lint, format and types
         run: |
           python -m ruff check .
           python -m ruff format --check .
-          python -m mypy --strict timeline correlate
+          python -m mypy --strict timeline correlate report
 
   ci-complete:
     name: ci-complete

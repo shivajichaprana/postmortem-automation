@@ -88,6 +88,40 @@ outside the selected service or time window. Counts expose duplicates, other
 services, and same-service changes outside the window. The tool reuses the
 timeline timestamp and JSON validation rules, including error exit code 2.
 
+## Draft a postmortem
+
+Generate a Markdown document from incident metadata and the same local evidence
+exports. The included inputs are synthetic.
+
+```sh
+python3 -m report.draft \
+  --incident examples/incident.json \
+  --alarms examples/alarms.json --deploys examples/deploys.json \
+  --flags examples/flags.json --configuration examples/configuration.json
+```
+
+The incident file is an object containing exactly `id`, `title`, `service`,
+`impact`, `incident_at`, `window_start`, and `window_end`. IDs, title, and service
+must be nonempty printable strings. Impact is either confirmed text supplied
+by the reviewer or `null`, which leaves an explicit pending assessment.
+Timestamps use the evidence contract above, and the incident anchor must be
+inside the start-inclusive, end-exclusive evidence window.
+
+The timeline preserves all selected source services and event identities.
+Change candidates match the incident service and use the separate inclusive
+correlation window; adjust it with `--before-minutes` and `--after-minutes`.
+Both sections retain accounting for excluded and duplicate events. Markdown
+and HTML characters in supplied text are escaped before insertion.
+
+The template in `report/templates/postmortem.md` leaves contributing conditions
+unconfirmed and action owners and due dates unassigned. Review evidence,
+impact, system improvements, and sensitive details with the responding team
+before sharing. The generator does not infer causes from nearby changes.
+It prints the complete document to standard output after validation. Invalid
+metadata or evidence produces an error on standard error and exit code 2,
+without a partial document. Redirect successful output to a protected local
+file when needed.
+
 ## Development
 
 Use Python 3.10 or newer from the repository root.
@@ -99,7 +133,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy --strict timeline correlate
+python -m mypy --strict timeline correlate report
 ```
 
 CI runs the validation checks on Python 3.10 and 3.13. The final
