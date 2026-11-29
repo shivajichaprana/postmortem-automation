@@ -1,0 +1,15 @@
+[
+  {
+    "id": "action-example",
+    "incident_id": "incident-example",
+    "service": "example-api",
+    "title": "Exercise the recovery procedure",
+    "owner": "example-team",
+    "due_at": "2026-01-05T12:00:00Z",
+    "status": "open",
+    "created_at": "2026-01-02T12:00:00Z",
+    "updated_at": "2026-01-02T12:00:00Z",
+    "completed_at": null,
+    "verification": "Record recovery duration in a synthetic exercise"
+  }
+]

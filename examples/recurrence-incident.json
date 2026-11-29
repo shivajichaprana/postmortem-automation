@@ -1,0 +1,6 @@
+{
+  "id": "incident-example",
+  "service": "example-api",
+  "signature": "example-timeout-pattern",
+  "occurred_at": "2026-01-02T10:10:00Z"
+}

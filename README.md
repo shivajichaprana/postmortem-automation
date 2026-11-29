@@ -1,7 +1,7 @@
 # Postmortem automation
 
-Local tools for reconstructing incident timelines from alarm and deployment
-evidence. Use normalized JSON exports with stable source IDs and explicit
+Local tools for reconstructing incident timelines, drafting postmortems, tracking
+action-item snapshots, and investigating recurring patterns. Use normalized JSON exports with stable source IDs and explicit
 timestamp offsets. The runtime uses Python's standard library.
 
 ## Reconstruct a timeline
@@ -122,18 +122,90 @@ metadata or evidence produces an error on standard error and exit code 2,
 without a partial document. Redirect successful output to a protected local
 file when needed.
 
+## Track action items
+
+```sh
+python3 -m actions.track --actions examples/actions.json --as-of 2026-01-06T12:00:00Z
+```
+
+The registry is a JSON array of current snapshots. Each record contains exactly
+`id`, `incident_id`, `service`, `title`, `owner`, `due_at`, `status`, `created_at`,
+`updated_at`, `completed_at`, and `verification`. Stable IDs identify actions
+across exports. This command validates and reports a snapshot; edit the source
+registry in the system that owns it, then export a new snapshot for review.
+
+Statuses are `open`, `in_progress`, `done`, and `cancelled`. In-progress actions
+require an owner. Done actions require an owner, completion timestamp, and
+nonempty verification reference or recorded result; this is supplied evidence
+for review, not an independent check that the improvement worked. Other statuses
+require a null completion timestamp. Owner, due time, and verification may be
+null for open actions. Created and updated times are required; due and completion
+times cannot precede creation, and completion cannot follow the latest update.
+All timestamps follow the evidence contract above.
+
+An active action is overdue strictly after its due instant; completed and
+cancelled actions are excluded. The report counts active items missing an owner
+or due date separately. A snapshot updated after `--as-of` is rejected: historical
+reports require a snapshot from that reporting instant. Identical normalized
+replays collapse; conflicting snapshots sharing an ID fail instead of choosing
+an implicit latest value. Output is UTC JSON sorted by action ID.
+
+`actions.tf` provides a provider-free Terraform variable/output contract for
+integrations exporting the registry. It checks basic shape, status, text, and
+timestamps, preserving nulls in the ordered `action_snapshot` output. Pass the
+resulting snapshots through the Python tracker for strict JSON fields, printable
+text, chronology, duplicate checks, and reporting-time validation. Terraform
+object conversion can discard extra attributes, so validate source exports with
+Python before treating them as authoritative. No resources, providers, remote
+backend, or cloud account are used. Registry tests plan in disposable local
+directories and round-trip the planned output through the tracker; no apply is
+required. There are no provider dependencies requiring a lockfile.
+
+## Investigate recurrence
+
+```sh
+python3 -m actions.recurrence \
+  --incident examples/recurrence-incident.json \
+  --history examples/incident-history.json --lookback-days 90
+```
+
+The current incident is an object, and history is an array of objects, each with
+exactly `id`, `service`, `signature`, and `occurred_at`. A signature is a reviewed
+pattern label supplied by the team. It is separate from the draft metadata file,
+which intentionally has no inferred pattern. Matching uses exact service and
+signature text after trimming; it is case-sensitive and performs no fuzzy text
+or causal inference.
+
+The lookback is a finite nonnegative number of days (24-hour UTC durations),
+defaulting to 90. Its start is inclusive and the current incident instant is
+exclusive. The current ID is excluded, even if present in history. Same-time and
+future incidents do not count; a zero-length window has no matches. A repeated
+pattern means at least one distinct prior incident matched. It does not prove a
+shared root cause or that an action failed to prevent recurrence.
+
+The result lists matched IDs, timestamps, and ages in seconds, ordered by time
+and ID. Counts expose duplicates and exclusions: current ID, other service,
+other signature, then time window (each incident is counted in the first
+applicable category). Conflicting IDs are rejected across the entire history,
+even outside the matching scope. Both action commands print JSON only after
+successful validation; invalid input exits 2 with an error and no partial output.
+
 ## Development
 
-Use Python 3.10 or newer from the repository root.
+Use Python 3.10 or newer and Terraform 1.5.x from the repository root.
+CI pins Terraform 1.5.7. Python runtime commands use only the standard library.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+terraform fmt -check
+terraform init -backend=false -input=false
+terraform validate
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy --strict timeline correlate report
+python -m mypy --strict timeline correlate report actions
 ```
 
 CI runs the validation checks on Python 3.10 and 3.13. The final
