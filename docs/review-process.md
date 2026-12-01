@@ -96,6 +96,12 @@ audience. Preserve original evidence separately and share only the details that
 belong in that audience's incident record. This repository's commands do not
 upload reports, publish a website, or update an external ticket system.
 
+For a local export after review, run `make publish` with `REVIEWED_REPORT` pointing
+to the edited file. It creates a copy under `reports/published/`, or a directory
+selected with `PUBLISH_DIR`. It does not inspect content for review completion or
+redaction, and it cannot upload the report. Existing destinations are preserved;
+use a new directory for a revision. See the [Makefile guide](../README.md#makefile-helpers).
+
 When new evidence changes an interpretation, produce a revised document from the
 retained exports, note the correction, and update affected actions in their source
 system. Preserve the previous reviewed version and its completion evidence so the

@@ -69,6 +69,42 @@ Recurrence uses an explicit, case-sensitive service and signature match. The
 recurrence incident schema differs from the draft metadata schema. A match does
 not prove a shared cause or that an action failed.
 
+## Makefile helpers
+
+With GNU Make installed, the [Makefile](Makefile) wraps the same commands. Defaults
+use the synthetic examples; runtime results print to standard output.
+
+```sh
+make help
+make reconstruct
+make draft
+make validate PYTHON=.venv/bin/python
+```
+
+`make correlate`, `make track`, and `make recurrence` expose the remaining tools.
+Set `PYTHON` to one interpreter path. Override inputs and time windows explicitly,
+for example `make reconstruct ALARMS="exports/alarm export.json"`. The variables
+at the top of the Makefile list all defaults, including the fixed synthetic
+reporting instant; set `AS_OF` to the intended instant for real action snapshots.
+Draft metadata determines its timeline window and correlation service/anchor;
+`WINDOW_START`, `WINDOW_END`, `SERVICE`, and `INCIDENT_AT` apply to the standalone
+reconstruction and correlation targets.
+
+After team review, save the edited Markdown as a separate file. To create a local
+copy for sharing through your team's chosen channel:
+
+```sh
+make publish REVIEWED_REPORT=reports/postmortem-reviewed.md
+```
+
+`publish` requires an explicit nonempty source file and writes
+`reports/published/postmortem.md`. Set `PUBLISH_DIR` to choose another destination
+directory. Copying finishes before the destination becomes visible, and an
+existing destination is never overwritten. Choose a fresh directory for each
+revision. The target copies bytes supplied by the caller; it cannot verify that
+the document was reviewed or redacted. It makes no external request, creates no
+Git tag or release, and deploys nothing.
+
 ## Local data and errors
 
 Adapt vendor exports to the documented JSON contracts. Stable IDs identify
